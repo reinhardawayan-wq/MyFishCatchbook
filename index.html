@@ -12,7 +12,8 @@
 </main>
 <script>
 const DB='myFishCatchbook',STORE='catches';let db,editingId=null,selectedPhotos=[];
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>{db=req.result;resolve()};req.onerror=()=>reject(req.error)})}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,2);req.onupgradeneeded=()=>{const d=req.result;if(d.objectStoreNames.contains(STORE))d.deleteObjectStore(STORE);
+d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});};req.onsuccess=()=>{db=req.result;resolve()};req.onerror=()=>reject(req.error)})}
 function all(){return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result.sort((a,b)=>b.id-a.id));r.onerror=()=>rej(r.error)})}
 function put(item){return new Promise((res,rej)=>{try{const tx=db.transaction(STORE,'readwrite'),r=tx.objectStore(STORE).put(item);let key;r.onsuccess=()=>{key=r.result};tx.oncomplete=()=>res(key);tx.onerror=()=>rej(tx.error||r.error||new Error('Database write failed'));tx.onabort=()=>rej(tx.error||new Error('Database write was cancelled'))}catch(err){rej(err)}})}
 function remove(id){return new Promise((res,rej)=>{try{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error||new Error('Delete failed'));tx.onabort=()=>rej(tx.error||new Error('Delete was cancelled'))}catch(err){rej(err)}})}
