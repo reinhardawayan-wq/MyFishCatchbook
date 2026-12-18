@@ -20,7 +20,10 @@ jobs:
       - name: Extract Android project
         run: |
           unzip -q My_Fish_Catchbook_Android_Project.zip -d project
-
+      - name: Copy updated index.html
+        run: |
+          mkdir -p project/MyFishCatchbook/app/src/main/assets
+          cp app/src/main/assets/index.html project/MyFishCatchbook/app/src/main/assets/index.html
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
